@@ -17,6 +17,10 @@ export class TiltingPlatform {
         this.angularVelocity = 0;
     }
 
+    applyJolt(impulse) {
+        this.angularVelocity += impulse;
+    }
+
     update(dt, input) {
         let tiltDir = 0;
         if (input.isKeyDown('ArrowLeft') || input.isKeyDown('KeyA')) {
