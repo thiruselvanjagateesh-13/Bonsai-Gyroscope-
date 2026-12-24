@@ -9,12 +9,14 @@ export class GimbalRings {
         this.innerSpin = 0;
         this.innerSpinRate = 3.5; // rad/s
         this.tiltAngle = 0;
+        this.selectedRing = 0;
     }
 
     reset() {
         this.precessionAngle = 0;
         this.innerSpin = 0;
         this.tiltAngle = 0;
+        this.selectedRing = 0;
     }
 
     update(dt, platformAngle = 0) {
@@ -38,13 +40,20 @@ export class GimbalRings {
             { radius: this.baseRadius * 0.52, phase: this.innerSpin, color: '#bf616a', width: 3 },
         ];
 
-        for (const ring of rings) {
+        rings.forEach((ring, index) => {
+            const isSelected = index === this.selectedRing;
             const scaleX = Math.max(0.18, Math.abs(Math.cos(ring.phase)));
+            ctx.save();
             ctx.strokeStyle = ring.color;
-            ctx.lineWidth = ring.width;
+            ctx.lineWidth = isSelected ? ring.width + 2 : ring.width;
+            if (isSelected) {
+                ctx.shadowColor = ring.color;
+                ctx.shadowBlur = 12;
+            }
             ctx.beginPath();
             ctx.ellipse(0, 0, ring.radius * scaleX, ring.radius, 0, 0, Math.PI * 2);
             ctx.stroke();
+            ctx.restore();
 
             // Pivot pins at top and bottom of each ring
             ctx.fillStyle = '#eceff4';
@@ -52,7 +61,7 @@ export class GimbalRings {
             ctx.arc(0, -ring.radius, 3, 0, Math.PI * 2);
             ctx.arc(0, ring.radius, 3, 0, Math.PI * 2);
             ctx.fill();
-        }
+        });
 
         // Central gyroscope core
         ctx.fillStyle = '#e5e9f0';
