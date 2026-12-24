@@ -26,6 +26,10 @@ export class RingSwitches {
         this.selectedIndex = 0;
     }
 
+    getActiveSwitch() {
+        return this.switches[this.selectedIndex];
+    }
+
     update(input) {
         for (const sw of this.switches) {
             if (input.wasKeyPressed(sw.key)) {

@@ -97,6 +97,12 @@ function render() {
             ringSwitches.render(ctx);
             joltSystem.render(ctx, canvas.width);
             stabilityMeter.render(ctx, canvas.width);
+
+            const activeSw = ringSwitches.getActiveSwitch();
+            ctx.fillStyle = activeSw.color;
+            ctx.font = 'bold 14px system-ui, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`ACTIVE: ${activeSw.label}`, canvas.width - 24, 58);
             break;
 
         case GAME_STATES.WIN:
