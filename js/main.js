@@ -1,10 +1,11 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
 
-function update(deltaTime) {
-    // Update game state here
+function update(dt) {
+    // Update game state using delta time (in seconds)
 }
 
 function render() {
@@ -22,10 +23,15 @@ function render() {
 }
 
 function gameLoop(timestamp) {
-    const deltaTime = (timestamp - lastTime) / 1000;
+    if (lastTime === 0) {
+        lastTime = timestamp;
+    }
+
+    const rawDt = (timestamp - lastTime) / 1000;
+    const dt = Math.min(rawDt, MAX_DELTA_TIME);
     lastTime = timestamp;
 
-    update(deltaTime);
+    update(dt);
     render();
 
     requestAnimationFrame(gameLoop);
