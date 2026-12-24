@@ -95,6 +95,16 @@ export class RingSwitches {
             ctx.textBaseline = 'middle';
             const text = isLocked ? `LOCKED ${Math.ceil(this.lockTimer)}s` : sw.label;
             ctx.fillText(text, sw.x + this.buttonWidth / 2, sw.y + this.buttonHeight / 2);
+
+            if (isLocked) {
+                // Pulsing lock border effect
+                ctx.save();
+                ctx.strokeStyle = '#f38ba8';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(sw.x - 3, sw.y - 3, this.buttonWidth + 6, this.buttonHeight + 6);
+                ctx.restore();
+            }
         }
         ctx.textBaseline = 'alphabetic';
     }

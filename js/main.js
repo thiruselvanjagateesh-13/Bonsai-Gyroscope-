@@ -8,6 +8,7 @@ import { StabilityMeter } from './entities/stability.js';
 import { Level1Guide } from './entities/level1.js';
 import { EmpSystem } from './entities/emp.js';
 import { BranchKnots } from './entities/knots.js';
+import { ParticleSystem } from './entities/particles.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -19,6 +20,7 @@ const stabilityMeter = new StabilityMeter(30);
 const level1Guide = new Level1Guide();
 const empSystem = new EmpSystem(gimbal.x, gimbal.y);
 const branchKnots = new BranchKnots();
+const particles = new ParticleSystem();
 
 let currentLevel = 1;
 let platforms = [];
@@ -64,6 +66,7 @@ function resetGame(level = 1) {
     level1Guide.reset();
     empSystem.reset();
     branchKnots.reset();
+    particles.reset();
     transitionTimer = 1.2;
     setState(GAME_STATES.PLAYING);
 }
@@ -99,6 +102,11 @@ function update(dt) {
 
             gimbal.update(dt, platforms[0].angle);
             stabilityMeter.update(dt, platforms[0].angle);
+            particles.update(dt);
+
+            if (Math.random() < 0.08) {
+                particles.emit(110 + Math.random() * 40, canvas.height - 190, '#a6e3a1', 1, 25);
+            }
 
             if (stabilityMeter.isLost()) {
                 setState(GAME_STATES.LOSE);
@@ -149,6 +157,7 @@ function render() {
             ringSwitches.render(ctx);
             joltSystem.render(ctx, canvas.width);
             empSystem.render(ctx);
+            particles.render(ctx);
             stabilityMeter.render(ctx, canvas.width);
             if (currentLevel === 1) {
                 level1Guide.render(ctx, canvas.width);
