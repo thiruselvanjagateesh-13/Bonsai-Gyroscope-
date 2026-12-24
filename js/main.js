@@ -7,6 +7,7 @@ import { JoltSystem } from './entities/jolt.js';
 import { StabilityMeter } from './entities/stability.js';
 import { Level1Guide } from './entities/level1.js';
 import { EmpSystem } from './entities/emp.js';
+import { BranchKnots } from './entities/knots.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -18,6 +19,7 @@ const joltSystem = new JoltSystem();
 const stabilityMeter = new StabilityMeter(30);
 const level1Guide = new Level1Guide();
 const empSystem = new EmpSystem(gimbal.x, gimbal.y);
+const branchKnots = new BranchKnots();
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
@@ -43,6 +45,7 @@ function resetGame() {
     stabilityMeter.reset();
     level1Guide.reset();
     empSystem.reset();
+    branchKnots.reset();
     setState(GAME_STATES.PLAYING);
 }
 
@@ -62,6 +65,7 @@ function update(dt) {
             joltSystem.update(dt, platform);
             platform.update(dt, input);
             gimbal.update(dt, platform.angle);
+            branchKnots.update(dt, platform, gimbal, stabilityMeter);
             stabilityMeter.update(dt, platform.angle);
 
             if (stabilityMeter.isLost()) {
@@ -101,6 +105,7 @@ function render() {
 
         case GAME_STATES.PLAYING:
             platform.render(ctx);
+            branchKnots.render(ctx, platform);
             gimbal.render(ctx);
             ringSwitches.render(ctx);
             joltSystem.render(ctx, canvas.width);
