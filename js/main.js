@@ -4,6 +4,7 @@ import { TiltingPlatform } from './entities/platform.js';
 import { GimbalRings } from './entities/gimbal.js';
 import { RingSwitches } from './entities/switches.js';
 import { JoltSystem } from './entities/jolt.js';
+import { StabilityMeter } from './entities/stability.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -12,6 +13,7 @@ const platform = new TiltingPlatform(canvas.width / 2, canvas.height - 180);
 const gimbal = new GimbalRings(canvas.width / 2, canvas.height - 290);
 const ringSwitches = new RingSwitches(canvas.width / 2, canvas.height - 52);
 const joltSystem = new JoltSystem();
+const stabilityMeter = new StabilityMeter(30);
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
@@ -34,6 +36,7 @@ function resetGame() {
     gimbal.reset();
     ringSwitches.reset();
     joltSystem.reset();
+    stabilityMeter.reset();
     setState(GAME_STATES.PLAYING);
 }
 
@@ -51,6 +54,13 @@ function update(dt) {
             joltSystem.update(dt, platform);
             platform.update(dt, input);
             gimbal.update(dt, platform.angle);
+            stabilityMeter.update(dt, platform.angle);
+
+            if (stabilityMeter.isLost()) {
+                setState(GAME_STATES.LOSE);
+            } else if (stabilityMeter.isWon()) {
+                setState(GAME_STATES.WIN);
+            }
             break;
 
         case GAME_STATES.WIN:
@@ -86,6 +96,7 @@ function render() {
             gimbal.render(ctx);
             ringSwitches.render(ctx);
             joltSystem.render(ctx, canvas.width);
+            stabilityMeter.render(ctx, canvas.width);
             break;
 
         case GAME_STATES.WIN:
