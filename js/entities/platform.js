@@ -5,12 +5,16 @@ export class TiltingPlatform {
         this.width = width;
         this.height = height;
         this.angle = 0;
+        this.angularVelocity = 0;
         this.maxAngle = Math.PI / 6; // 30 degrees
-        this.tiltSpeed = 2.2; // radians per second
+        this.angularAccel = 9.0; // rad/s^2
+        this.damping = 4.5; // exponential damping factor
+        this.restoringStrength = 3.0; // spring-back toward level
     }
 
     reset() {
         this.angle = 0;
+        this.angularVelocity = 0;
     }
 
     update(dt, input) {
@@ -22,19 +26,28 @@ export class TiltingPlatform {
             tiltDir += 1;
         }
 
-        if (tiltDir !== 0) {
-            this.angle += tiltDir * this.tiltSpeed * dt;
-        } else {
-            // Gently return toward level when no input is pressed
-            const returnSpeed = 1.5 * dt;
-            if (Math.abs(this.angle) <= returnSpeed) {
-                this.angle = 0;
-            } else {
-                this.angle -= Math.sign(this.angle) * returnSpeed;
-            }
+        // Apply input torque
+        this.angularVelocity += tiltDir * this.angularAccel * dt;
+
+        // Apply restoring force toward level when no input is held
+        if (tiltDir === 0) {
+            this.angularVelocity -= this.angle * this.restoringStrength * dt;
         }
 
-        this.angle = Math.max(-this.maxAngle, Math.min(this.maxAngle, this.angle));
+        // Frame-rate independent damping
+        this.angularVelocity *= Math.exp(-this.damping * dt);
+
+        // Integrate angle
+        this.angle += this.angularVelocity * dt;
+
+        // Clamp angle and zero out velocity at limits
+        if (this.angle > this.maxAngle) {
+            this.angle = this.maxAngle;
+            this.angularVelocity = 0;
+        } else if (this.angle < -this.maxAngle) {
+            this.angle = -this.maxAngle;
+            this.angularVelocity = 0;
+        }
     }
 
     render(ctx) {
