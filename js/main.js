@@ -22,6 +22,7 @@ const branchKnots = new BranchKnots();
 
 let currentLevel = 1;
 let platforms = [];
+let transitionTimer = 0;
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
@@ -63,6 +64,7 @@ function resetGame(level = 1) {
     level1Guide.reset();
     empSystem.reset();
     branchKnots.reset();
+    transitionTimer = 1.2;
     setState(GAME_STATES.PLAYING);
 }
 
@@ -75,6 +77,13 @@ function update(dt) {
             break;
 
         case GAME_STATES.PLAYING:
+            if (input.wasKeyPressed('KeyR')) {
+                resetGame(currentLevel);
+                break;
+            }
+            if (transitionTimer > 0) {
+                transitionTimer = Math.max(0, transitionTimer - dt);
+            }
             if (currentLevel === 1) {
                 level1Guide.update(dt);
             }
@@ -152,6 +161,16 @@ function render() {
             ctx.font = 'bold 14px system-ui, sans-serif';
             ctx.textAlign = 'right';
             ctx.fillText(`ACTIVE: ${activeSw.label}`, canvas.width - 24, 58);
+
+            if (transitionTimer > 0) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, transitionTimer / 0.6);
+                ctx.fillStyle = 'rgba(30, 36, 54, 0.7)';
+                ctx.fillRect(0, canvas.height / 2 - 44, canvas.width, 88);
+                const title = currentLevel === 1 ? 'LEVEL 1: CALM TERRACE' : 'LEVEL 2: DUAL PLATFORMS';
+                drawCenteredText(title, canvas.height / 2 + 8, 'bold 28px system-ui, sans-serif', '#eceff4');
+                ctx.restore();
+            }
             break;
 
         case GAME_STATES.WIN:
