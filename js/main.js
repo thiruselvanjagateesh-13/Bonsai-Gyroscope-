@@ -1,11 +1,13 @@
 import { InputHandler } from './utils/input.js';
 import { drawBonsaiTerrace } from './entities/terrace.js';
 import { TiltingPlatform } from './entities/platform.js';
+import { GimbalRings } from './entities/gimbal.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const input = new InputHandler(canvas);
 const platform = new TiltingPlatform(canvas.width / 2, canvas.height - 180);
+const gimbal = new GimbalRings(canvas.width / 2, canvas.height - 290);
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
@@ -25,6 +27,7 @@ function setState(newState) {
 
 function resetGame() {
     platform.reset();
+    gimbal.reset();
     setState(GAME_STATES.PLAYING);
 }
 
@@ -38,6 +41,7 @@ function update(dt) {
 
         case GAME_STATES.PLAYING:
             platform.update(dt, input);
+            gimbal.update(dt, platform.angle);
             break;
 
         case GAME_STATES.WIN:
@@ -70,6 +74,7 @@ function render() {
 
         case GAME_STATES.PLAYING:
             platform.render(ctx);
+            gimbal.render(ctx);
             break;
 
         case GAME_STATES.WIN:
