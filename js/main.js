@@ -5,6 +5,7 @@ import { GimbalRings } from './entities/gimbal.js';
 import { RingSwitches } from './entities/switches.js';
 import { JoltSystem } from './entities/jolt.js';
 import { StabilityMeter } from './entities/stability.js';
+import { Level1Guide } from './entities/level1.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -14,6 +15,7 @@ const gimbal = new GimbalRings(canvas.width / 2, canvas.height - 290);
 const ringSwitches = new RingSwitches(canvas.width / 2, canvas.height - 52);
 const joltSystem = new JoltSystem();
 const stabilityMeter = new StabilityMeter(30);
+const level1Guide = new Level1Guide();
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
@@ -37,6 +39,7 @@ function resetGame() {
     ringSwitches.reset();
     joltSystem.reset();
     stabilityMeter.reset();
+    level1Guide.reset();
     setState(GAME_STATES.PLAYING);
 }
 
@@ -49,6 +52,7 @@ function update(dt) {
             break;
 
         case GAME_STATES.PLAYING:
+            level1Guide.update(dt);
             ringSwitches.update(input);
             gimbal.selectedRing = ringSwitches.selectedIndex;
             joltSystem.update(dt, platform);
@@ -97,6 +101,7 @@ function render() {
             ringSwitches.render(ctx);
             joltSystem.render(ctx, canvas.width);
             stabilityMeter.render(ctx, canvas.width);
+            level1Guide.render(ctx, canvas.width);
 
             const activeSw = ringSwitches.getActiveSwitch();
             ctx.fillStyle = activeSw.color;
