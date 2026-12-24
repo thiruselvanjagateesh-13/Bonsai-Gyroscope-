@@ -12,7 +12,6 @@ import { BranchKnots } from './entities/knots.js';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const input = new InputHandler(canvas);
-const platform = new TiltingPlatform(canvas.width / 2, canvas.height - 180);
 const gimbal = new GimbalRings(canvas.width / 2, canvas.height - 290);
 const ringSwitches = new RingSwitches(canvas.width / 2, canvas.height - 52);
 const joltSystem = new JoltSystem();
@@ -20,6 +19,9 @@ const stabilityMeter = new StabilityMeter(30);
 const level1Guide = new Level1Guide();
 const empSystem = new EmpSystem(gimbal.x, gimbal.y);
 const branchKnots = new BranchKnots();
+
+let currentLevel = 1;
+let platforms = [];
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
@@ -37,8 +39,23 @@ function setState(newState) {
     currentState = newState;
 }
 
-function resetGame() {
-    platform.reset();
+function setupLevel(level) {
+    currentLevel = level;
+    if (level === 1) {
+        platforms = [new TiltingPlatform(canvas.width / 2, canvas.height - 180, 260, 16)];
+        stabilityMeter.targetTime = 30;
+    } else {
+        platforms = [
+            new TiltingPlatform(canvas.width * 0.32, canvas.height - 175, 200, 16),
+            new TiltingPlatform(canvas.width * 0.68, canvas.height - 215, 200, 16),
+        ];
+        stabilityMeter.targetTime = 35;
+    }
+}
+
+function resetGame(level = 1) {
+    setupLevel(level);
+    for (const p of platforms) p.reset();
     gimbal.reset();
     ringSwitches.reset();
     joltSystem.reset();
@@ -58,15 +75,21 @@ function update(dt) {
             break;
 
         case GAME_STATES.PLAYING:
-            level1Guide.update(dt);
+            if (currentLevel === 1) {
+                level1Guide.update(dt);
+            }
             ringSwitches.update(input, dt);
             empSystem.update(dt, ringSwitches);
             gimbal.selectedRing = ringSwitches.selectedIndex;
-            joltSystem.update(dt, platform);
-            platform.update(dt, input);
-            gimbal.update(dt, platform.angle);
-            branchKnots.update(dt, platform, gimbal, stabilityMeter);
-            stabilityMeter.update(dt, platform.angle);
+
+            for (const p of platforms) {
+                joltSystem.update(dt, p);
+                p.update(dt, input);
+                branchKnots.update(dt, p, gimbal, stabilityMeter);
+            }
+
+            gimbal.update(dt, platforms[0].angle);
+            stabilityMeter.update(dt, platforms[0].angle);
 
             if (stabilityMeter.isLost()) {
                 setState(GAME_STATES.LOSE);
@@ -76,9 +99,14 @@ function update(dt) {
             break;
 
         case GAME_STATES.WIN:
+            if (input.wasKeyPressed('Enter') || input.wasKeyPressed('KeyR') || input.mouse.wasClicked) {
+                resetGame(currentLevel === 1 ? 2 : 1);
+            }
+            break;
+
         case GAME_STATES.LOSE:
             if (input.wasKeyPressed('Enter') || input.wasKeyPressed('KeyR') || input.mouse.wasClicked) {
-                resetGame();
+                resetGame(currentLevel);
             }
             break;
     }
@@ -104,14 +132,20 @@ function render() {
             break;
 
         case GAME_STATES.PLAYING:
-            platform.render(ctx);
-            branchKnots.render(ctx, platform);
+            for (const p of platforms) {
+                p.render(ctx);
+                branchKnots.render(ctx, p);
+            }
             gimbal.render(ctx);
             ringSwitches.render(ctx);
             joltSystem.render(ctx, canvas.width);
             empSystem.render(ctx);
             stabilityMeter.render(ctx, canvas.width);
-            level1Guide.render(ctx, canvas.width);
+            if (currentLevel === 1) {
+                level1Guide.render(ctx, canvas.width);
+            } else {
+                drawCenteredText('LEVEL 2: DUAL PLATFORMS', 36, 'bold 15px system-ui, sans-serif', '#f9e2af');
+            }
 
             const activeSw = ringSwitches.getActiveSwitch();
             ctx.fillStyle = activeSw.color;
@@ -121,8 +155,18 @@ function render() {
             break;
 
         case GAME_STATES.WIN:
-            drawCenteredText('YOU WIN!', canvas.height / 2 - 30, 'bold 42px system-ui, sans-serif', '#a6e3a1');
-            drawCenteredText('Press Enter, R, or Click to Play Again', canvas.height / 2 + 20, '20px system-ui, sans-serif', '#a6adc8');
+            drawCenteredText(
+                currentLevel === 1 ? 'LEVEL 1 COMPLETE!' : 'YOU WIN!',
+                canvas.height / 2 - 30,
+                'bold 42px system-ui, sans-serif',
+                '#a6e3a1'
+            );
+            drawCenteredText(
+                currentLevel === 1 ? 'Press Enter, R, or Click for Level 2' : 'Press Enter, R, or Click to Play Again',
+                canvas.height / 2 + 20,
+                '20px system-ui, sans-serif',
+                '#a6adc8'
+            );
             break;
 
         case GAME_STATES.LOSE:
