@@ -35,14 +35,22 @@ export class BranchKnots {
             const worldX = platform.x + knot.offsetX * cos - localY * sin;
             const worldY = platform.y + knot.offsetX * sin + localY * cos;
 
-            // Circle-circle collision check against gimbal core/inner ring
+            // Circle-circle collision check against gimbal rings
             const dx = worldX - gimbal.x;
             const dy = worldY - gimbal.y;
             const dist = Math.hypot(dx, dy);
-            const hitRadius = knot.radius + gimbal.baseRadius * 0.52;
+            const innerHitRadius = knot.radius + gimbal.baseRadius * 0.52;
+            const canopyRadius = knot.radius + gimbal.baseRadius;
 
-            if (dist < hitRadius || knot.radius >= knot.maxRadius) {
-                if (dist < hitRadius) {
+            // Prune knot if the spinning canopy ring (index 0) is active and touches it
+            if (gimbal.selectedRing === 0 && dist < canopyRadius && dist >= innerHitRadius) {
+                stabilityMeter.stability = Math.min(stabilityMeter.maxStability, stabilityMeter.stability + 3);
+                this.knots.splice(i, 1);
+                continue;
+            }
+
+            if (dist < innerHitRadius || knot.radius >= knot.maxRadius) {
+                if (dist < innerHitRadius) {
                     stabilityMeter.stability = Math.max(0, stabilityMeter.stability - 8);
                     platform.applyJolt((knot.offsetX >= 0 ? 1 : -1) * 1.4);
                 }
