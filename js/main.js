@@ -1,11 +1,14 @@
+import { InputHandler } from './utils/input.js';
+
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const input = new InputHandler(canvas);
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
 
 function update(dt) {
-    // Update game state using delta time (in seconds)
+    // Update game state using delta time (in seconds) and input
 }
 
 function render() {
@@ -33,6 +36,7 @@ function gameLoop(timestamp) {
 
     update(dt);
     render();
+    input.endFrame();
 
     requestAnimationFrame(gameLoop);
 }
