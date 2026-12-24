@@ -1,8 +1,11 @@
 import { InputHandler } from './utils/input.js';
+import { drawBonsaiTerrace } from './entities/terrace.js';
+import { TiltingPlatform } from './entities/platform.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const input = new InputHandler(canvas);
+const platform = new TiltingPlatform(canvas.width / 2, canvas.height - 180);
 
 const MAX_DELTA_TIME = 0.1; // Cap delta time at 100ms to prevent large jumps on tab switch
 let lastTime = 0;
@@ -21,7 +24,7 @@ function setState(newState) {
 }
 
 function resetGame() {
-    // Reset player, score, entities, etc. here
+    platform.reset();
     setState(GAME_STATES.PLAYING);
 }
 
@@ -34,7 +37,7 @@ function update(dt) {
             break;
 
         case GAME_STATES.PLAYING:
-            // Update gameplay using dt and input
+            platform.update(dt, input);
             break;
 
         case GAME_STATES.WIN:
@@ -57,8 +60,7 @@ function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Draw background
-    ctx.fillStyle = '#1e1e2e';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawBonsaiTerrace(ctx, canvas.width, canvas.height);
 
     switch (currentState) {
         case GAME_STATES.MENU:
@@ -67,7 +69,7 @@ function render() {
             break;
 
         case GAME_STATES.PLAYING:
-            drawCenteredText('Playing...', canvas.height / 2, '20px system-ui, sans-serif', '#cdd6f4');
+            platform.render(ctx);
             break;
 
         case GAME_STATES.WIN:
